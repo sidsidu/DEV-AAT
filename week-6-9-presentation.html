@@ -1,0 +1,1248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Supply Chain Analytics — Weeks 6–9 EDA Presentation</title>
+
+    <!-- === GOOGLE FONTS: SWISS MODERN PAIRING (Archivo + Nunito + JetBrains Mono) === -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&family=JetBrains+Mono:wght@400;600&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* ===========================================
+           THEME CUSTOM PROPERTIES (SWISS MODERN)
+           Modify these variables to restyle the deck
+           =========================================== */
+        :root {
+            --bg-primary: #ffffff;
+            --bg-surface: #f5f5f3;
+            --text-primary: #0a0a0a;
+            --text-secondary: #4a4a4a;
+            --accent: #ff3300;
+            --border-hairline: #d4d4d0;
+            --border-bold: #0a0a0a;
+
+            --font-display: 'Archivo', sans-serif;
+            --font-body: 'Nunito', sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+
+            --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+            --duration-normal: 0.55s;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* ===========================================
+           VIEWPORT FITTING: MANDATORY BASE STYLES
+           Include this ENTIRE file in every presentation.
+           These styles ensure slides fit exactly in the viewport.
+           =========================================== */
+
+        /* 1. Lock html/body to viewport */
+        html, body {
+            height: 100%;
+            overflow-x: hidden;
+        }
+
+        html {
+            scroll-snap-type: y mandatory;
+            scroll-behavior: smooth;
+        }
+
+        /* 2. Each slide = exact viewport height */
+        .slide {
+            width: 100vw;
+            height: 100vh;
+            height: 100dvh; /* Dynamic viewport height for mobile browsers */
+            overflow: hidden; /* CRITICAL: Prevent ANY overflow */
+            scroll-snap-align: start;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        /* 3. Content container with flex for centering */
+        .slide-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            max-height: 100%;
+            overflow: hidden; /* Double-protection against overflow */
+            padding: var(--slide-padding);
+        }
+
+        /* 4. ALL typography uses clamp() for responsive scaling */
+        :root {
+            /* Titles scale from mobile to desktop */
+            --title-size: clamp(1.5rem, 5vw, 4rem);
+            --h2-size: clamp(1.25rem, 3.5vw, 2.5rem);
+            --h3-size: clamp(1rem, 2.5vw, 1.75rem);
+
+            /* Body text */
+            --body-size: clamp(0.75rem, 1.5vw, 1.125rem);
+            --small-size: clamp(0.65rem, 1vw, 0.875rem);
+
+            /* Spacing scales with viewport */
+            --slide-padding: clamp(1rem, 4vw, 4rem);
+            --content-gap: clamp(0.5rem, 2vw, 2rem);
+            --element-gap: clamp(0.25rem, 1vw, 1rem);
+        }
+
+        /* 5. Cards/containers use viewport-relative max sizes */
+        .card, .container, .content-box {
+            max-width: min(90vw, 1000px);
+            max-height: min(80vh, 700px);
+        }
+
+        /* 6. Lists auto-scale with viewport */
+        .feature-list, .bullet-list {
+            gap: clamp(0.4rem, 1vh, 1rem);
+        }
+
+        .feature-list li, .bullet-list li {
+            font-size: var(--body-size);
+            line-height: 1.4;
+        }
+
+        /* 7. Grids adapt to available space */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+            gap: clamp(0.5rem, 1.5vw, 1rem);
+        }
+
+        /* 8. Images constrained to viewport */
+        img, .image-container {
+            max-width: 100%;
+            max-height: min(50vh, 400px);
+            object-fit: contain;
+        }
+
+        /* ===========================================
+           RESPONSIVE BREAKPOINTS
+           Aggressive scaling for smaller viewports
+           =========================================== */
+
+        /* Short viewports (< 700px height) */
+        @media (max-height: 700px) {
+            :root {
+                --slide-padding: clamp(0.75rem, 3vw, 2rem);
+                --content-gap: clamp(0.4rem, 1.5vw, 1rem);
+                --title-size: clamp(1.25rem, 4.5vw, 2.5rem);
+                --h2-size: clamp(1rem, 3vw, 1.75rem);
+            }
+        }
+
+        /* Very short viewports (< 600px height) */
+        @media (max-height: 600px) {
+            :root {
+                --slide-padding: clamp(0.5rem, 2.5vw, 1.5rem);
+                --content-gap: clamp(0.3rem, 1vw, 0.75rem);
+                --title-size: clamp(1.1rem, 4vw, 2rem);
+                --body-size: clamp(0.7rem, 1.2vw, 0.95rem);
+            }
+
+            /* Hide non-essential elements */
+            .nav-dots, .keyboard-hint, .decorative {
+                display: none;
+            }
+        }
+
+        /* Extremely short (landscape phones, < 500px height) */
+        @media (max-height: 500px) {
+            :root {
+                --slide-padding: clamp(0.4rem, 2vw, 1rem);
+                --title-size: clamp(1rem, 3.5vw, 1.5rem);
+                --h2-size: clamp(0.9rem, 2.5vw, 1.25rem);
+                --body-size: clamp(0.65rem, 1vw, 0.85rem);
+            }
+        }
+
+        /* Narrow viewports (< 600px width) */
+        @media (max-width: 600px) {
+            :root {
+                --title-size: clamp(1.25rem, 7vw, 2.5rem);
+            }
+
+            /* Stack grids vertically */
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* ===========================================
+           REDUCED MOTION
+           Respect user preferences
+           =========================================== */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                transition-duration: 0.2s !important;
+            }
+
+            html {
+                scroll-behavior: auto;
+            }
+        }
+
+        /* ===========================================
+           SWISS MODERN TYPOGRAPHY & GRID SYSTEM
+           =========================================== */
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            font-family: var(--font-body);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .slide {
+            background-color: var(--bg-primary);
+            /* Subtle structural Bauhaus grid overlay */
+            background-image:
+                linear-gradient(to right, rgba(10, 10, 10, 0.04) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(10, 10, 10, 0.04) 1px, transparent 1px);
+            background-size: clamp(32px, 4vw, 56px) clamp(32px, 4vw, 56px);
+        }
+
+        .slide-inner {
+            width: 100%;
+            max-width: min(92vw, 1180px);
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: var(--content-gap);
+        }
+
+        /* ===========================================
+           NAVIGATION CHROME (PROGRESS BAR, DOTS, COUNTER)
+           =========================================== */
+        .progress-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 4px;
+            width: 10%;
+            background: var(--accent);
+            z-index: 1000;
+            transition: width 0.35s var(--ease-out-expo);
+        }
+
+        .slide-counter {
+            position: fixed;
+            bottom: clamp(0.75rem, 2vh, 1.5rem);
+            right: clamp(1rem, 2.5vw, 2rem);
+            font-family: var(--font-mono);
+            font-size: var(--small-size);
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            color: var(--text-primary);
+            background: rgba(255, 255, 255, 0.92);
+            border: 1px solid var(--border-bold);
+            padding: clamp(0.2rem, 0.5vh, 0.35rem) clamp(0.5rem, 1vw, 0.75rem);
+            z-index: 999;
+        }
+
+        .keyboard-hint {
+            position: fixed;
+            bottom: clamp(0.75rem, 2vh, 1.5rem);
+            left: clamp(1rem, 2.5vw, 2rem);
+            font-family: var(--font-mono);
+            font-size: clamp(0.6rem, 0.85vw, 0.75rem);
+            color: var(--text-secondary);
+            letter-spacing: 0.04em;
+            z-index: 999;
+        }
+
+        .nav-dots {
+            position: fixed;
+            right: clamp(0.75rem, 1.8vw, 1.5rem);
+            top: 50%;
+            transform: translateY(-50%);
+            display: flex;
+            flex-direction: column;
+            gap: clamp(0.35rem, 0.8vh, 0.6rem);
+            z-index: 999;
+        }
+
+        .nav-dot {
+            width: clamp(7px, 0.7vw, 10px);
+            height: clamp(7px, 0.7vw, 10px);
+            border: 1.5px solid var(--border-bold);
+            background: var(--bg-primary);
+            cursor: pointer;
+            transition: background-color 0.25s, transform 0.25s, border-color 0.25s;
+            padding: 0;
+        }
+
+        .nav-dot.active {
+            background: var(--accent);
+            border-color: var(--accent);
+            transform: scale(1.25);
+        }
+
+        /* ===========================================
+           SECTION HEADERS & BAUHAUS GEOMETRY
+           =========================================== */
+        .slide-header {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            border-bottom: 2px solid var(--border-bold);
+            padding-bottom: clamp(0.35rem, 1vh, 0.75rem);
+            gap: clamp(0.5rem, 1.5vw, 1.5rem);
+        }
+
+        .header-left {
+            display: flex;
+            flex-direction: column;
+            gap: clamp(0.15rem, 0.4vh, 0.3rem);
+        }
+
+        .eyebrow {
+            font-family: var(--font-mono);
+            font-size: clamp(0.62rem, 0.95vw, 0.8rem);
+            font-weight: 600;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--accent);
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5em;
+        }
+
+        .eyebrow::before {
+            content: "";
+            display: inline-block;
+            width: clamp(6px, 0.7vw, 9px);
+            height: clamp(6px, 0.7vw, 9px);
+            background: var(--accent);
+        }
+
+        h1 {
+            font-family: var(--font-display);
+            font-size: clamp(2rem, 5.2vw, 4.25rem);
+            font-weight: 900;
+            line-height: 0.98;
+            letter-spacing: -0.03em;
+            text-transform: uppercase;
+        }
+
+        h2 {
+            font-family: var(--font-display);
+            font-size: clamp(1.2rem, 3vw, 2.25rem);
+            font-weight: 800;
+            line-height: 1.08;
+            letter-spacing: -0.02em;
+        }
+
+        h3 {
+            font-family: var(--font-display);
+            font-size: clamp(0.9rem, 1.6vw, 1.2rem);
+            font-weight: 800;
+            line-height: 1.2;
+        }
+
+        .slide-num {
+            font-family: var(--font-display);
+            font-size: clamp(1.25rem, 3vw, 2.4rem);
+            font-weight: 900;
+            color: var(--accent);
+            line-height: 1;
+            flex-shrink: 0;
+        }
+
+        /* ===========================================
+           TITLE SLIDE ASYMMETRIC LAYOUT
+           =========================================== */
+        .title-grid {
+            display: grid;
+            grid-template-columns: 1.55fr 0.85fr;
+            gap: clamp(1rem, 3vw, 3rem);
+            align-items: stretch;
+        }
+
+        .title-main {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: clamp(0.75rem, 2vh, 1.5rem);
+        }
+
+        .title-subtitle {
+            font-size: clamp(0.95rem, 1.8vw, 1.35rem);
+            font-weight: 600;
+            color: var(--text-secondary);
+            line-height: 1.35;
+            max-width: 48ch;
+        }
+
+        .title-meta {
+            border-top: 2px solid var(--border-bold);
+            padding-top: clamp(0.5rem, 1.4vh, 1rem);
+            display: flex;
+            flex-wrap: wrap;
+            gap: clamp(0.5rem, 1.5vw, 1.5rem);
+            font-family: var(--font-mono);
+            font-size: clamp(0.65rem, 0.95vw, 0.82rem);
+            color: var(--text-primary);
+        }
+
+        .bauhaus-block {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            grid-template-rows: 1fr 1fr;
+            border: 2px solid var(--border-bold);
+            min-height: clamp(180px, 38vh, 340px);
+        }
+
+        .bauhaus-cell {
+            border: 1px solid var(--border-bold);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: clamp(0.6rem, 1.4vw, 1.25rem);
+        }
+
+        .bauhaus-cell.red {
+            background: var(--accent);
+            color: #ffffff;
+        }
+
+        .bauhaus-cell.black {
+            background: var(--text-primary);
+            color: #ffffff;
+        }
+
+        .bauhaus-cell.surface {
+            background: var(--bg-surface);
+        }
+
+        .bauhaus-num {
+            font-family: var(--font-display);
+            font-size: clamp(1.3rem, 2.8vw, 2.4rem);
+            font-weight: 900;
+            line-height: 1;
+        }
+
+        .bauhaus-label {
+            font-family: var(--font-mono);
+            font-size: clamp(0.6rem, 0.9vw, 0.78rem);
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+        }
+
+        /* ===========================================
+           CONTENT LAYOUTS: CARDS, SPLIT-CHART, CODE, TABLE
+           =========================================== */
+        .swiss-grid-2x2 {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: clamp(0.6rem, 1.5vw, 1.25rem);
+        }
+
+        .swiss-grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: clamp(0.6rem, 1.5vw, 1.25rem);
+        }
+
+        .swiss-card {
+            background: var(--bg-primary);
+            border: 2px solid var(--border-bold);
+            padding: clamp(0.7rem, 1.5vw, 1.35rem);
+            display: flex;
+            flex-direction: column;
+            gap: clamp(0.3rem, 0.8vh, 0.6rem);
+            position: relative;
+        }
+
+        .swiss-card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: var(--accent);
+        }
+
+        .swiss-card p, .swiss-card li {
+            font-size: clamp(0.74rem, 1.22vw, 0.96rem);
+            line-height: 1.42;
+            color: var(--text-secondary);
+        }
+
+        .swiss-card strong {
+            color: var(--text-primary);
+        }
+
+        .tag-mono {
+            font-family: var(--font-mono);
+            font-size: clamp(0.62rem, 0.9vw, 0.76rem);
+            color: var(--accent);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+        }
+
+        .split-layout {
+            display: grid;
+            grid-template-columns: 1fr 1.25fr;
+            gap: clamp(0.75rem, 2vw, 1.75rem);
+            align-items: center;
+        }
+
+        .split-layout.reverse {
+            grid-template-columns: 1.25fr 1fr;
+        }
+
+        .bullet-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: clamp(0.45rem, 1.1vh, 0.9rem);
+        }
+
+        .bullet-list li {
+            font-size: clamp(0.76rem, 1.28vw, 1.02rem);
+            line-height: 1.4;
+            padding-left: clamp(0.9rem, 1.5vw, 1.25rem);
+            position: relative;
+            color: var(--text-secondary);
+        }
+
+        .bullet-list li::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 0.45em;
+            width: clamp(5px, 0.55vw, 7px);
+            height: clamp(5px, 0.55vw, 7px);
+            background: var(--accent);
+        }
+
+        .bullet-list li strong {
+            color: var(--text-primary);
+        }
+
+        .stat-strip {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            border: 2px solid var(--border-bold);
+            background: var(--bg-surface);
+        }
+
+        .stat-cell {
+            padding: clamp(0.45rem, 1vh, 0.85rem) clamp(0.5rem, 1.2vw, 1rem);
+            border-right: 1px solid var(--border-bold);
+            display: flex;
+            flex-direction: column;
+            gap: 0.15rem;
+        }
+
+        .stat-cell:last-child {
+            border-right: none;
+        }
+
+        .stat-val {
+            font-family: var(--font-display);
+            font-size: clamp(1rem, 2vw, 1.55rem);
+            font-weight: 900;
+            color: var(--text-primary);
+            line-height: 1.05;
+        }
+
+        .stat-val.accent {
+            color: var(--accent);
+        }
+
+        .stat-lbl {
+            font-family: var(--font-mono);
+            font-size: clamp(0.58rem, 0.8vw, 0.72rem);
+            color: var(--text-secondary);
+            text-transform: uppercase;
+        }
+
+        .chart-frame {
+            border: 2px solid var(--border-bold);
+            background: #ffffff;
+            padding: clamp(0.35rem, 0.8vw, 0.65rem);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: clamp(0.25rem, 0.5vh, 0.4rem);
+        }
+
+        .chart-frame img {
+            max-width: 100%;
+            max-height: min(50vh, 400px);
+            width: auto;
+            height: auto;
+            object-fit: contain;
+        }
+
+        .chart-frame.wide {
+            width: fit-content;
+            max-width: 100%;
+            margin: 0 auto;
+        }
+
+        .chart-frame.wide img {
+            max-height: min(48vh, 380px);
+        }
+
+        .chart-caption {
+            font-family: var(--font-mono);
+            font-size: clamp(0.58rem, 0.82vw, 0.72rem);
+            color: var(--text-secondary);
+            align-self: flex-start;
+        }
+
+        .code-panel {
+            background: #111111;
+            color: #f5f5f3;
+            border: 2px solid var(--border-bold);
+            padding: clamp(0.65rem, 1.4vw, 1.15rem);
+            font-family: var(--font-mono);
+            font-size: clamp(0.62rem, 0.95vw, 0.8rem);
+            line-height: 1.5;
+            overflow: hidden;
+            white-space: pre;
+        }
+
+        .code-kw { color: #ff6b4a; font-weight: 600; }
+        .code-fn { color: #ffd166; }
+        .code-str { color: #8be9a8; }
+        .code-cm { color: #8c8c8c; }
+
+        .swiss-table {
+            width: 100%;
+            border-collapse: collapse;
+            border: 2px solid var(--border-bold);
+            font-size: clamp(0.68rem, 1.08vw, 0.88rem);
+        }
+
+        .swiss-table th {
+            background: var(--text-primary);
+            color: #ffffff;
+            font-family: var(--font-mono);
+            font-size: clamp(0.62rem, 0.92vw, 0.78rem);
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            text-align: left;
+            padding: clamp(0.45rem, 0.9vh, 0.75rem) clamp(0.5rem, 1.1vw, 0.9rem);
+            border-right: 1px solid #333333;
+        }
+
+        .swiss-table td {
+            padding: clamp(0.4rem, 0.85vh, 0.7rem) clamp(0.5rem, 1.1vw, 0.9rem);
+            border-top: 1px solid var(--border-bold);
+            border-right: 1px solid var(--border-hairline);
+            color: var(--text-secondary);
+            line-height: 1.35;
+        }
+
+        .swiss-table td:first-child {
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .swiss-table td:nth-child(2) {
+            font-family: var(--font-mono);
+            color: var(--accent);
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        code {
+            font-family: var(--font-mono);
+            font-size: 0.9em;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-hairline);
+            padding: 0.05em 0.35em;
+            color: var(--text-primary);
+        }
+
+        /* ===========================================
+           ENTRANCE ANIMATIONS (.visible triggered by JS)
+           =========================================== */
+        .reveal {
+            opacity: 0;
+            transform: translateY(22px);
+            transition: opacity var(--duration-normal) var(--ease-out-expo),
+                        transform var(--duration-normal) var(--ease-out-expo);
+        }
+
+        .slide.visible .reveal {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .reveal:nth-child(1) { transition-delay: 0.06s; }
+        .reveal:nth-child(2) { transition-delay: 0.14s; }
+        .reveal:nth-child(3) { transition-delay: 0.22s; }
+        .reveal:nth-child(4) { transition-delay: 0.30s; }
+
+        /* ===========================================
+           RESPONSIVE COLLAPSE FOR NARROW SCREENS
+           =========================================== */
+        @media (max-width: 820px) {
+            .title-grid,
+            .swiss-grid-2x2,
+            .swiss-grid-3,
+            .split-layout,
+            .split-layout.reverse {
+                grid-template-columns: 1fr;
+            }
+            .bauhaus-block {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- === NAVIGATION CHROME === -->
+    <div class="progress-bar" id="progressBar" aria-hidden="true"></div>
+    <nav class="nav-dots" id="navDots" aria-label="Slide navigation"></nav>
+    <div class="slide-counter" id="slideCounter">01 / 10</div>
+    <div class="keyboard-hint">ARROW KEYS / SPACE / SCROLL TO NAVIGATE</div>
+
+    <main id="presentation">
+        <!-- ===========================================
+             SLIDE 01: TITLE SLIDE
+             =========================================== -->
+        <section class="slide visible" data-title="Title">
+            <div class="slide-content">
+                <div class="slide-inner title-grid">
+                    <div class="title-main">
+                        <span class="eyebrow reveal">BMS College of Engineering · 5th Sem CSE · DEV AAT</span>
+                        <h1 class="reveal">Smart Supply Chain Analytics</h1>
+                        <p class="title-subtitle reveal">
+                            Weeks 6–9 Presentation: Exploratory Tools Demonstration (Pres-2) and EDA Techniques Applied (Pres-3)
+                        </p>
+                        <div class="title-meta reveal">
+                            <span>Shreya Sharma (1WN24CS270)</span>
+                            <span>Siddhanth Narendra Kuthnikar (1WN24CS277)</span>
+                            <span>Dataset: DataCo Smart Supply Chain</span>
+                        </div>
+                    </div>
+
+                    <div class="bauhaus-block decorative reveal" aria-hidden="true">
+                        <div class="bauhaus-cell red">
+                            <span class="bauhaus-num">180K</span>
+                            <span class="bauhaus-label">Order-Item Rows</span>
+                        </div>
+                        <div class="bauhaus-cell surface">
+                            <span class="bauhaus-num">65.7K</span>
+                            <span class="bauhaus-label">Unique Orders</span>
+                        </div>
+                        <div class="bauhaus-cell">
+                            <span class="bauhaus-num">37</span>
+                            <span class="bauhaus-label">Months Covered</span>
+                        </div>
+                        <div class="bauhaus-cell black">
+                            <span class="bauhaus-num">W6–9</span>
+                            <span class="bauhaus-label">Pres-2 &amp; Pres-3</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===========================================
+             SLIDE 02: PRES-2 (WEEKS 6-7) STACK & DATA READINESS
+             =========================================== -->
+        <section class="slide" data-title="Tools & Data Prep">
+            <div class="slide-content">
+                <div class="slide-inner">
+                    <header class="slide-header reveal">
+                        <div class="header-left">
+                            <span class="eyebrow">Presentation-2 · Weeks 6 &amp; 7 · Exploratory Tools</span>
+                            <h2>Python EDA Stack &amp; Data Readiness</h2>
+                        </div>
+                        <span class="slide-num">02</span>
+                    </header>
+
+                    <div class="swiss-grid-2x2 reveal">
+                        <article class="swiss-card">
+                            <span class="tag-mono">01 / Ingestion &amp; Audit</span>
+                            <h3>kagglehub + pandas</h3>
+                            <p>Loaded <strong>DataCoSupplyChainDataset.csv</strong> (<code>latin-1</code>, <strong>180,519 × 53</strong>) via local <code>dataset/</code> path with <code>kagglehub</code> fallback; verified <code>0</code> duplicate rows.</p>
+                        </article>
+                        <article class="swiss-card">
+                            <span class="tag-mono">02 / Cleaning &amp; Privacy</span>
+                            <h3>Schema &amp; PII Pruning</h3>
+                            <p>Dropped <strong>29</strong> columns: 5 empty/constant, 8 exact duplicate pairs, and 16 PII/unused fields. Cleaned dataset has <strong>0 remaining nulls</strong>.</p>
+                        </article>
+                        <article class="swiss-card">
+                            <span class="tag-mono">03 / Exploratory Toolkit</span>
+                            <h3>numpy + matplotlib + seaborn</h3>
+                            <p>Used <code>groupby</code>, <code>crosstab</code>, <code>pivot_table</code>, <code>.corr()</code>, and monthly resampling to drive bar charts, heatmaps, and multi-panel time series.</p>
+                        </article>
+                        <article class="swiss-card">
+                            <span class="tag-mono">04 / Scope Verification</span>
+                            <h3>Supported vs Unsupported</h3>
+                            <p>Supports delivery delays, sales, profit, and demand (Q1–Q3). <strong>Excludes inventory &amp; freight cost</strong> because those columns do not exist.</p>
+                        </article>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===========================================
+             SLIDE 03: PRES-2 (WEEKS 6-7) TOOLS DEMO
+             =========================================== -->
+        <section class="slide" data-title="EDA Tools Demo">
+            <div class="slide-content">
+                <div class="slide-inner">
+                    <header class="slide-header reveal">
+                        <div class="header-left">
+                            <span class="eyebrow">Presentation-2 · Weeks 6 &amp; 7 · Code &amp; Summaries</span>
+                            <h2>Exploratory Tools Demonstrated on Cleaned Data</h2>
+                        </div>
+                        <span class="slide-num">03</span>
+                    </header>
+
+                    <div class="split-layout reveal">
+                        <pre class="code-panel"><span class="code-cm"># 1. Distribution &amp; scale audit</span>
+df[key_numeric].<span class="code-fn">describe</span>().<span class="code-fn">round</span>(2).T
+
+<span class="code-cm"># 2. Target &amp; status validation</span>
+pd.<span class="code-fn">crosstab</span>(df[<span class="code-str">"Delivery Status"</span>], df[<span class="code-str">"Late_delivery_risk"</span>])
+
+<span class="code-cm"># 3. Multi-dimensional grouping</span>
+df.<span class="code-fn">groupby</span>(<span class="code-str">"Shipping Mode"</span>).<span class="code-fn">agg</span>(...)
+df.<span class="code-fn">pivot_table</span>(index=<span class="code-str">"Market"</span>, columns=<span class="code-str">"Shipping Mode"</span>)
+
+<span class="code-cm"># 4. Financial correlation &amp; monthly resample</span>
+df[corr_cols].<span class="code-fn">corr</span>()
+df.<span class="code-fn">groupby</span>(<span class="code-str">"order_month"</span>).<span class="code-fn">agg</span>(...)</pre>
+
+                        <div style="display: flex; flex-direction: column; gap: var(--element-gap);">
+                            <div class="stat-strip">
+                                <div class="stat-cell">
+                                    <span class="stat-val accent">3.50d</span>
+                                    <span class="stat-lbl">Mean Real Ship</span>
+                                </div>
+                                <div class="stat-cell">
+                                    <span class="stat-val">2.93d</span>
+                                    <span class="stat-lbl">Mean Scheduled</span>
+                                </div>
+                                <div class="stat-cell">
+                                    <span class="stat-val">$203.77</span>
+                                    <span class="stat-lbl">Mean Item Sales</span>
+                                </div>
+                            </div>
+                            <ul class="bullet-list">
+                                <li><strong><code>.describe()</code> baseline:</strong> <code>Order Profit Per Order</code> spans <strong>-$4,274.98 to $911.80</strong> (mean $21.97).</li>
+                                <li><strong><code>crosstab()</code> check:</strong> <code>Late_delivery_risk == 1</code> maps 1-to-1 to <code>Delivery Status == 'Late delivery'</code>.</li>
+                                <li><strong>Order consistency:</strong> <code>0</code> orders have mixed <code>Late_delivery_risk</code> across line items.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===========================================
+             SLIDE 04: PRES-3 (WEEKS 8-9) Q1 SHIPPING MODE & MARKET
+             =========================================== -->
+        <section class="slide" data-title="Q1: Shipping Modes">
+            <div class="slide-content">
+                <div class="slide-inner">
+                    <header class="slide-header reveal">
+                        <div class="header-left">
+                            <span class="eyebrow">Presentation-3 · Weeks 8 &amp; 9 · EDA Q1</span>
+                            <h2>Shipping Mode &amp; SLA Gap Drive Delivery Delays</h2>
+                        </div>
+                        <span class="slide-num">04</span>
+                    </header>
+
+                    <div class="split-layout reveal">
+                        <div style="display: flex; flex-direction: column; gap: var(--element-gap);">
+                            <div class="stat-strip">
+                                <div class="stat-cell">
+                                    <span class="stat-val accent">54.83%</span>
+                                    <span class="stat-lbl">Overall Late</span>
+                                </div>
+                                <div class="stat-cell">
+                                    <span class="stat-val">95.32%</span>
+                                    <span class="stat-lbl">First Class</span>
+                                </div>
+                                <div class="stat-cell">
+                                    <span class="stat-val">76.63%</span>
+                                    <span class="stat-lbl">Second Class</span>
+                                </div>
+                            </div>
+                            <ul class="bullet-list">
+                                <li><strong>Unrealistic SLAs:</strong> <code>First Class</code> schedules <strong>1.0</strong> day but averages <strong>2.00</strong> actual days; <code>Second Class</code> schedules <strong>2.0</strong> vs <strong>3.99</strong> actual days.</li>
+                                <li><strong>Reliable buffer:</strong> <code>Standard Class</code> schedules <strong>4.0</strong> days (actual <strong>4.00d</strong>), yielding the lowest late rate (<strong>38.07%</strong>).</li>
+                                <li><strong>Market invariance:</strong> <code>First Class</code> stays <strong>94.7%–97.0%</strong> late across every market, proving delays stem from tier SLA policy.</li>
+                            </ul>
+                        </div>
+
+                        <figure class="chart-frame">
+                            <img src="week-6-9-assets/chart_1_shipping_mode_heatmap.png" alt="Scheduled vs actual shipping days bar chart and market by shipping mode heatmap">
+                            <figcaption class="chart-caption">Output from week 1-9.ipynb — Shipping Mode SLA gap &amp; Market × Mode pivot heatmap</figcaption>
+                        </figure>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===========================================
+             SLIDE 05: PRES-3 (WEEKS 8-9) Q1 REGION & PAYMENT TYPE
+             =========================================== -->
+        <section class="slide" data-title="Q1: Regions & Type">
+            <div class="slide-content">
+                <div class="slide-inner">
+                    <header class="slide-header reveal">
+                        <div class="header-left">
+                            <span class="eyebrow">Presentation-3 · Weeks 8 &amp; 9 · EDA Q1</span>
+                            <h2>Regional Spread &amp; Payment Cancellation Effect</h2>
+                        </div>
+                        <span class="slide-num">05</span>
+                    </header>
+
+                    <div class="split-layout reverse reveal">
+                        <figure class="chart-frame">
+                            <img src="week-6-9-assets/chart_2_order_region_late.png" alt="Horizontal bar chart of late delivery rate by order region">
+                            <figcaption class="chart-caption">Output from week 1-9.ipynb — Late Delivery Rate across 23 Order Regions</figcaption>
+                        </figure>
+
+                        <ul class="bullet-list">
+                            <li><strong>Narrow geographic range:</strong> Across 23 regions, late rates cluster tightly from <strong>48.8% (Canada)</strong> to <strong>58.0% (Central Africa)</strong> around the <code>54.8%</code> mean.</li>
+                            <li><strong>Payment type anomaly:</strong> <code>TRANSFER</code> shows a lower late rate (<strong>48.54%</strong>) than <code>PAYMENT</code> (<code>57.53%</code>), <code>DEBIT</code> (<code>57.22%</code>), and <code>CASH</code> (<code>56.63%</code>).</li>
+                            <li><strong>Why <code>TRANSFER</code> differs:</strong> Crosstab confirms all <code>3,692</code> <code>CANCELED</code> and <code>4,062</code> <code>SUSPECTED_FRAUD</code> items occur on <code>TRANSFER</code> orders, marked <code>Shipping canceled</code> (<code>Late_delivery_risk = 0</code>).</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===========================================
+             SLIDE 06: PRES-3 (WEEKS 8-9) Q2 CATEGORIES & MARKETS
+             =========================================== -->
+        <section class="slide" data-title="Q2: Revenue Drivers">
+            <div class="slide-content">
+                <div class="slide-inner">
+                    <header class="slide-header reveal">
+                        <div class="header-left">
+                            <span class="eyebrow">Presentation-3 · Weeks 8 &amp; 9 · EDA Q2</span>
+                            <h2>Sales &amp; Profit Concentration Across Categories</h2>
+                        </div>
+                        <span class="slide-num">06</span>
+                    </header>
+
+                    <div class="split-layout reveal">
+                        <div style="display: flex; flex-direction: column; gap: var(--element-gap);">
+                            <div class="stat-strip">
+                                <div class="stat-cell">
+                                    <span class="stat-val accent">&gt;91%</span>
+                                    <span class="stat-lbl">Top 4 Depts</span>
+                                </div>
+                                <div class="stat-cell">
+                                    <span class="stat-val">$6.93M</span>
+                                    <span class="stat-lbl">Fishing Sales</span>
+                                </div>
+                                <div class="stat-cell">
+                                    <span class="stat-val">$10.87M</span>
+                                    <span class="stat-lbl">Europe Sales</span>
+                                </div>
+                            </div>
+                            <ul class="bullet-list">
+                                <li><strong>Core departments:</strong> <code>Fan Shop</code>, <code>Apparel</code>, <code>Golf</code>, and <code>Footwear</code> generate over <code>91%</code> of total sales (<code>$36.78M</code> total).</li>
+                                <li><strong>Top categories:</strong> <code>Fishing</code> (<code>$6.93M</code> sales, <code>$756K</code> profit), <code>Cleats</code> (<code>$4.43M</code>), and <code>Camping &amp; Hiking</code> (<code>$4.12M</code>) dominate volume.</li>
+                                <li><strong>Markets &amp; segments:</strong> <code>Europe</code> (<code>$10.87M</code>) and <code>LATAM</code> (<code>$10.28M</code>) lead sales; <code>Consumer</code> holds <code>~52%</code> of orders.</li>
+                            </ul>
+                        </div>
+
+                        <figure class="chart-frame">
+                            <img src="week-6-9-assets/chart_3_top10_categories.png" alt="Side by side horizontal bar charts of Top 10 categories by total sales and total profit">
+                            <figcaption class="chart-caption">Output from week 1-9.ipynb — Top 10 Product Categories by Sales &amp; Profit</figcaption>
+                        </figure>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===========================================
+             SLIDE 07: PRES-3 (WEEKS 8-9) Q2 CORRELATION & DISCOUNTS
+             =========================================== -->
+        <section class="slide" data-title="Q2: Profit & Discounts">
+            <div class="slide-content">
+                <div class="slide-inner">
+                    <header class="slide-header reveal">
+                        <div class="header-left">
+                            <span class="eyebrow">Presentation-3 · Weeks 8 &amp; 9 · EDA Q2</span>
+                            <h2>What Drives Negative-Profit Orders (18.71%)?</h2>
+                        </div>
+                        <span class="slide-num">07</span>
+                    </header>
+
+                    <div class="split-layout reverse reveal">
+                        <figure class="chart-frame">
+                            <img src="week-6-9-assets/chart_4_correlation_discount.png" alt="Pearson correlation heatmap and discount rate vs mean profit line chart">
+                            <figcaption class="chart-caption">Output from week 1-9.ipynb — Correlation Matrix &amp; Discount Rate vs Profit</figcaption>
+                        </figure>
+
+                        <ul class="bullet-list">
+                            <li><strong>Margin variance drives profit:</strong> <code>Order Profit Per Order</code> correlates strongly with <code>Order Item Profit Ratio</code> (<strong>r = 0.82</strong>) and modestly with <code>Sales</code> (<code>r = 0.13</code>).</li>
+                            <li><strong>No delay-to-profit link:</strong> Correlation between <code>Late_delivery_risk</code> and <code>Order Profit Per Order</code> is near zero (<strong>r = -0.004</strong>).</li>
+                            <li><strong>Discount erosion:</strong> Mean profit dips from <strong>$26.67</strong> at <code>0%</code> discount to <code>~$18–$24</code> at higher discounts (<code>r = -0.02</code>), while loss-item share stays near <code>18–20%</code>.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===========================================
+             SLIDE 08: PRES-3 (WEEKS 8-9) Q3 TIME SERIES
+             =========================================== -->
+        <section class="slide" data-title="Q3: Monthly Trends">
+            <div class="slide-content">
+                <div class="slide-inner">
+                    <header class="slide-header reveal">
+                        <div class="header-left">
+                            <span class="eyebrow">Presentation-3 · Weeks 8 &amp; 9 · EDA Q3</span>
+                            <h2>Monthly Demand Stability &amp; Late-2017 Regime Shift</h2>
+                        </div>
+                        <span class="slide-num">08</span>
+                    </header>
+
+                    <ul class="bullet-list reveal" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(0.5rem, 1.5vw, 1.25rem);">
+                        <li><strong>2015-01 to 2017-09:</strong> Stable <strong>1,600–1,805</strong> orders/month (<strong>~3.0</strong> items/order) with predictable Feb dips.</li>
+                        <li><strong>Oct 2017 basket shift:</strong> Orders rise to <strong>2,055–2,124/mo</strong> while basket size drops to <strong>1.00</strong> item/order, cutting sales.</li>
+                        <li><strong>Staggered markets:</strong> Each market covers a distinct date window; <code>Pacific Asia</code> is the sole market by <strong>2017-12</strong>.</li>
+                    </ul>
+
+                    <figure class="chart-frame wide reveal">
+                        <img src="week-6-9-assets/chart_5_monthly_trends.png" alt="Three-panel monthly time series of orders, quantity, sales, profit, and market windows">
+                        <figcaption class="chart-caption">Output from week 1-9.ipynb — 37-month Demand, Financials &amp; Market Coverage Windows</figcaption>
+                    </figure>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===========================================
+             SLIDE 09: TECHNIQUE SUMMARY TABLE
+             =========================================== -->
+        <section class="slide" data-title="Technique Summary">
+            <div class="slide-content">
+                <div class="slide-inner">
+                    <header class="slide-header reveal">
+                        <div class="header-left">
+                            <span class="eyebrow">EDA Methodology Recap · Weeks 6–9</span>
+                            <h2>Technique Summary: Where Used &amp; Why</h2>
+                        </div>
+                        <span class="slide-num">09</span>
+                    </header>
+
+                    <table class="swiss-table reveal">
+                        <thead>
+                            <tr>
+                                <th>Technique</th>
+                                <th>Where Used</th>
+                                <th>Why Applied</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Schema &amp; Null/Uniqueness Audit</td>
+                                <td>Sec 2 &amp; 3</td>
+                                <td>Identify exact missing, constant, duplicate, and PII columns to clean safely</td>
+                            </tr>
+                            <tr>
+                                <td>Duplicate Check &amp; <code>.describe()</code></td>
+                                <td>Sec 3</td>
+                                <td>Confirm 6 column pairs are 100% identical before dropping; verify numeric scales</td>
+                            </tr>
+                            <tr>
+                                <td><code>crosstab</code> &amp; <code>groupby</code> Aggregations</td>
+                                <td>Q1, Q2</td>
+                                <td>Quantify late rates, sales, profit, and loss share by mode, category, and payment type</td>
+                            </tr>
+                            <tr>
+                                <td><code>pivot_table</code> &amp; Heatmap</td>
+                                <td>Q1</td>
+                                <td>Compare late-delivery rates across every <code>Market × Shipping Mode</code> pair simultaneously</td>
+                            </tr>
+                            <tr>
+                                <td>Pearson <code>.corr()</code> &amp; Dual-Axis Plot</td>
+                                <td>Q2</td>
+                                <td>Test whether profit losses come from profit ratio, discounts, or late deliveries</td>
+                            </tr>
+                            <tr>
+                                <td>Monthly Resampling &amp; Multi-Line</td>
+                                <td>Q3</td>
+                                <td>Detect calendar dips, staggered market coverage, and the Oct 2017 basket shift</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===========================================
+             SLIDE 10: FINDINGS, RECOMMENDATIONS & LIMITATIONS
+             =========================================== -->
+        <section class="slide" data-title="Findings & Actions">
+            <div class="slide-content">
+                <div class="slide-inner">
+                    <header class="slide-header reveal">
+                        <div class="header-left">
+                            <span class="eyebrow">Synthesis &amp; Decision Impact</span>
+                            <h2>Key Findings, Recommendations &amp; Scope Limits</h2>
+                        </div>
+                        <span class="slide-num">10</span>
+                    </header>
+
+                    <div class="swiss-grid-3 reveal">
+                        <article class="swiss-card">
+                            <span class="tag-mono">01 / Findings</span>
+                            <h3>SLA &amp; Margin Reality</h3>
+                            <p><strong>54.83%</strong> late rate stems from tight <code>First</code> (<code>1d</code>) &amp; <code>Second</code> (<code>2d</code>) Class promises; <strong>18.71%</strong> negative-profit items reflect margin variance, not delays.</p>
+                        </article>
+                        <article class="swiss-card">
+                            <span class="tag-mono">02 / Recommendations</span>
+                            <h3>Operational Actions</h3>
+                            <p>Recalibrate <code>First</code>/<code>Second Class</code> SLAs to <strong>2d / 4d</strong>, flag <code>TRANSFER</code> fraud checks early, audit low-margin SKUs, and normalize demand by active market.</p>
+                        </article>
+                        <article class="swiss-card">
+                            <span class="tag-mono">03 / Limits &amp; Next</span>
+                            <h3>Data Boundaries</h3>
+                            <p>No inventory or freight cost columns exist; Oct 2017 shifts to single-item baskets. Predictive models (Weeks 10+) live in <code>supply_chain_analysis.ipynb</code>.</p>
+                        </article>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ===========================================
+         SLIDE PRESENTATION CONTROLLER (NO INLINE EDITING)
+         Handles keyboard, wheel, touch, progress bar, dots
+         =========================================== -->
+    <script>
+        /* ===========================================
+           SLIDE PRESENTATION CONTROLLER
+           =========================================== */
+        class SlidePresentation {
+            constructor() {
+                this.slides = Array.from(document.querySelectorAll('.slide'));
+                this.progressBar = document.getElementById('progressBar');
+                this.navDotsContainer = document.getElementById('navDots');
+                this.slideCounter = document.getElementById('slideCounter');
+                this.currentSlide = 0;
+                this.isScrolling = false;
+                this.touchStartY = 0;
+
+                this.setupNavDots();
+                this.setupIntersectionObserver();
+                this.setupKeyboardNav();
+                this.setupWheelNav();
+                this.setupTouchNav();
+                this.updateChrome(0);
+            }
+
+            setupNavDots() {
+                this.dots = this.slides.map((slide, index) => {
+                    const btn = document.createElement('button');
+                    btn.className = 'nav-dot' + (index === 0 ? ' active' : '');
+                    btn.type = 'button';
+                    btn.setAttribute('aria-label', `Go to slide ${index + 1}: ${slide.dataset.title || ''}`);
+                    btn.addEventListener('click', () => this.goToSlide(index));
+                    this.navDotsContainer.appendChild(btn);
+                    return btn;
+                });
+            }
+
+            setupIntersectionObserver() {
+                const observer = new IntersectionObserver((entries) => {
+                    entries.forEach((entry) => {
+                        if (entry.isIntersecting) {
+                            entry.target.classList.add('visible');
+                            const idx = this.slides.indexOf(entry.target);
+                            if (idx !== -1) {
+                                this.currentSlide = idx;
+                                this.updateChrome(idx);
+                            }
+                        }
+                    });
+                }, { threshold: 0.55 });
+
+                this.slides.forEach((slide) => observer.observe(slide));
+            }
+
+            goToSlide(index) {
+                const clamped = Math.max(0, Math.min(this.slides.length - 1, index));
+                this.currentSlide = clamped;
+                this.slides[clamped].scrollIntoView({ behavior: 'smooth' });
+                this.updateChrome(clamped);
+            }
+
+            updateChrome(index) {
+                const total = this.slides.length;
+                const pct = ((index + 1) / total) * 100;
+                this.progressBar.style.width = `${pct}%`;
+                this.slideCounter.textContent = `${String(index + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}`;
+                this.dots.forEach((dot, i) => dot.classList.toggle('active', i === index));
+            }
+
+            setupKeyboardNav() {
+                document.addEventListener('keydown', (e) => {
+                    if (['ArrowDown', 'ArrowRight', 'PageDown', ' '].includes(e.key)) {
+                        e.preventDefault();
+                        this.goToSlide(this.currentSlide + 1);
+                    } else if (['ArrowUp', 'ArrowLeft', 'PageUp'].includes(e.key)) {
+                        e.preventDefault();
+                        this.goToSlide(this.currentSlide - 1);
+                    } else if (e.key === 'Home') {
+                        e.preventDefault();
+                        this.goToSlide(0);
+                    } else if (e.key === 'End') {
+                        e.preventDefault();
+                        this.goToSlide(this.slides.length - 1);
+                    }
+                });
+            }
+
+            setupWheelNav() {
+                window.addEventListener('wheel', (e) => {
+                    if (this.isScrolling || Math.abs(e.deltaY) < 20) return;
+                    this.isScrolling = true;
+                    if (e.deltaY > 0) {
+                        this.goToSlide(this.currentSlide + 1);
+                    } else {
+                        this.goToSlide(this.currentSlide - 1);
+                    }
+                    setTimeout(() => { this.isScrolling = false; }, 550);
+                }, { passive: true });
+            }
+
+            setupTouchNav() {
+                window.addEventListener('touchstart', (e) => {
+                    this.touchStartY = e.touches[0].clientY;
+                }, { passive: true });
+
+                window.addEventListener('touchend', (e) => {
+                    const diff = this.touchStartY - e.changedTouches[0].clientY;
+                    if (Math.abs(diff) > 45) {
+                        this.goToSlide(this.currentSlide + (diff > 0 ? 1 : -1));
+                    }
+                }, { passive: true });
+            }
+        }
+
+        new SlidePresentation();
+    </script>
+</body>
+</html>
